@@ -88,13 +88,23 @@ function displayQuestion() {
 }
 
 function startTimer() {
+  // Show timer on its own line above the prompt
+  process.stdout.write(`Time: ${timeLeft}s\n`);
   timer = setInterval(() => {
     timeLeft--;
-    process.stdout.write(`\rTime: ${timeLeft}s `);
+
+    // Move up to the timer line, clear it, and rewrite the countdown
+    readline.moveCursor(process.stdout, 0, -1);
+    readline.clearLine(process.stdout, 0);
+    readline.cursorTo(process.stdout, 0);
+    process.stdout.write(`Time: ${timeLeft}s\n`);
+
+    // Redraw the prompt/input line so it stays intact
+    rl.prompt(true);
 
     if (timeLeft <= 0) {
       clearInterval(timer);
-      console.log("\nTime's up! Answer: " + questions[currentQuestion].answer);
+      console.log("Time's up! Answer: " + questions[currentQuestion].answer);
       currentQuestion++;
       setTimeout(displayQuestion, 1500);
     }
@@ -102,7 +112,9 @@ function startTimer() {
 }
 
 function askForAnswer() {
-  rl.question("\nAnswer (a/b/c/d): ", (userAnswer) => {
+  rl.setPrompt("Answer (a/b/c/d): ");
+  rl.prompt();
+  rl.once("line", (userAnswer) => {
     clearInterval(timer);
     checkAnswer(userAnswer.toLowerCase().trim());
   });
